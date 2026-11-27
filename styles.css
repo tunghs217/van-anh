@@ -58,7 +58,7 @@ a {
   overscroll-behavior-x: contain;
   overscroll-behavior-y: none;
   scrollbar-width: none;
-  scroll-behavior: smooth;
+  scroll-behavior: auto; /* wheel easing is done in script.js */
   outline: none;
 }
 
@@ -223,6 +223,754 @@ a {
     bottom: 25px;
     left: 16px;
     font-size: 8px;
+  }
+}
+
+/* =========================================================
+   Shared
+   ========================================================= */
+
+:root {
+  --brown: #45302f;
+  --blue: #78bde8;
+  --yellow: #f8eca4;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Clickable furniture inside the panorama */
+.hotspot {
+  cursor: pointer;
+  outline: none;
+}
+
+.hotspot image {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 320ms var(--ease-pop), filter 320ms ease;
+}
+
+.hotspot:hover image,
+.hotspot:focus-visible image {
+  filter: drop-shadow(0 0 10px rgb(255 214 232 / 95%)) drop-shadow(0 0 3px rgb(214 107 153 / 45%));
+  transform: scale(1.045);
+}
+
+/* Ceiling scallop layer: scrolls with the room but sits above the fixed lamp,
+   so the lamp rod disappears under it like in the design */
+.panorama-awning {
+  position: absolute;
+  z-index: 10; /* above the fixed lamp (z-index 5), below the overlays (20+) */
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%; /* same width as the room image, so the scallops line up exactly */
+  height: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Fixed ceiling lamp: stays put (top-left, as in the design) while the room scrolls */
+.room-lamp {
+  position: fixed;
+  z-index: 5;
+  top: 4.8vh;
+  left: 12vh;
+  display: block;
+  width: calc(17.7vh * 529 / 703);
+  height: 17.7vh;
+  transform-origin: 50% 0;
+  transition: transform 360ms var(--ease-pop);
+  animation: sway 5s ease-in-out infinite alternate;
+  outline: none;
+}
+
+.room-lamp img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 260ms ease;
+}
+
+.room-lamp .lamp-on {
+  opacity: 0;
+}
+
+/* soft glow under the bulb on hover */
+.room-lamp::after {
+  position: absolute;
+  bottom: -14%;
+  left: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 205 214 / 70%), transparent 65%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 260ms ease;
+}
+
+.room-lamp:hover,
+.room-lamp:focus-visible {
+  animation-play-state: paused;
+  transform: scale(1.14);
+}
+
+.room-lamp:hover .lamp-on,
+.room-lamp:focus-visible .lamp-on,
+.room-lamp:hover::after,
+.room-lamp:focus-visible::after {
+  opacity: 1;
+}
+
+.room-lamp:hover .lamp-off,
+.room-lamp:focus-visible .lamp-off {
+  opacity: 0;
+}
+
+@keyframes sway {
+  from { rotate: -1.6deg; }
+  to { rotate: 1.6deg; }
+}
+
+/* Overlays */
+.overlay {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+}
+
+.overlay[hidden] {
+  display: none !important;
+}
+
+.pill-back {
+  position: absolute;
+  z-index: 3;
+  display: inline-grid;
+  min-width: 92px;
+  min-height: 42px;
+  place-items: center;
+  padding: 6px 22px 8px;
+  background: var(--brown);
+  clip-path: polygon(8% 0, 100% 6%, 94% 100%, 0 92%);
+  color: #fbd3e3;
+  font-family: "Nunito", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: transform 260ms var(--ease-pop), background 200ms ease;
+}
+
+.pill-back:hover,
+.pill-back:focus-visible {
+  background: #5b403e;
+  outline: none;
+  transform: scale(1.12) rotate(-3deg);
+}
+
+/* =========================================================
+   Lamp menu
+   ========================================================= */
+
+.overlay-menu {
+  --u: min(1vh, 0.9vw);
+  display: flex;
+  justify-content: center;
+  background: rgb(255 251 237 / 42%);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+
+.menu-stage {
+  position: relative;
+  width: calc(var(--u) * 103);
+  height: 100%;
+}
+
+.menu-lamp {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: calc(var(--u) * 22.6);
+  height: calc(var(--u) * 30);
+  margin-left: calc(var(--u) * -11.3);
+  transform-origin: 50% 0;
+  outline: none;
+}
+
+.menu-lamp > img:first-child {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 0;
+  transition: transform 320ms var(--ease-pop);
+}
+
+.menu-lamp-back {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  width: 40%;
+  filter: drop-shadow(1px 0 0 var(--brown)) drop-shadow(-1px 0 0 var(--brown)) drop-shadow(0 1px 0 var(--brown)) drop-shadow(0 -1px 0 var(--brown));
+  opacity: 0;
+  transform: translate(-50%, 20%) scale(0.6);
+  transition: opacity 220ms ease, transform 320ms var(--ease-pop);
+}
+
+.menu-lamp:hover .menu-lamp-back,
+.menu-lamp:focus-visible .menu-lamp-back {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.menu-lamp:hover > img:first-child,
+.menu-lamp:focus-visible > img:first-child {
+  transform: scale(1.06);
+}
+
+.menu-beam {
+  position: absolute;
+  top: calc(var(--u) * 23);
+  left: 0;
+  width: calc(var(--u) * 103);
+  height: calc(var(--u) * 64.4);
+  transform-origin: 50% 0;
+}
+
+.beam-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 30px rgb(255 236 170 / 70%));
+}
+
+.menu-item {
+  position: absolute;
+  display: block;
+  outline: none;
+  transition: transform 300ms var(--ease-pop), filter 300ms ease;
+}
+
+.menu-item img {
+  display: block;
+  width: 100%;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  z-index: 2;
+  filter: drop-shadow(0 6px 10px rgb(69 48 47 / 22%));
+  transform: scale(1.18) rotate(-2deg);
+}
+
+.menu-home { top: 24%; left: 26%; width: 20%; }
+.menu-about { top: 32%; left: 41%; width: 30%; }
+.menu-works { top: 51%; left: 27%; width: 27%; }
+.menu-contact { top: 66%; left: 48%; width: 25%; }
+
+/* =========================================================
+   Works: the claw machine
+   ========================================================= */
+
+.overlay-works {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  /* matches the edge colours of machine.png so the sides blend in */
+  background: linear-gradient(#f391b9 26%, #f49abe 54%, #f5a7c5 82%, #f5b0ca);
+}
+
+/* The whole frame "41 - Artboard 47" is 16:10. All sizes below are
+   measured from that frame (% of frame width / height; 1cqi = 1% of width). */
+.works-stage {
+  position: relative;
+  width: min(100vw, 160vh);
+  aspect-ratio: 1.6;
+  margin: 0;
+  container-type: inline-size;
+}
+
+.machine-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* scallop awning across the top of the frame (and the pink walls beside it) */
+.works-awning {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 6.08cqi;
+  background: url("assets/claw/scallop.png") center top / auto 100% repeat-x;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Claw: hangs on a rod from under the awning; bottom of the arms at 41.6% height */
+.claw {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 10.3%;
+  height: 26cqi;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.claw img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+}
+
+.claw-rod {
+  position: absolute;
+  top: 0;
+  left: 45.8%;
+  width: 12.7%;
+  bottom: calc(18.86cqi - 1cqi); /* runs into the top of the claw image */
+  box-sizing: border-box;
+  border: solid #5b3a2e;
+  border-width: 0 max(1px, 0.14cqi);
+  background: linear-gradient(90deg, #f18ab6, #f7c3d8);
+  transform: translateX(-50%);
+}
+
+/* Friends: absolute positions and widths measured from the design */
+.plushies {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.plushies li {
+  position: absolute;
+  bottom: 38%;
+}
+
+.plushies li:nth-child(1) { left: 14.95%; width: 16.5%; }
+.plushies li:nth-child(2) { left: 32.35%; width: 10.7%; }
+.plushies li:nth-child(3) { left: 43.75%; width: 12.3%; }
+.plushies li:nth-child(4) { left: 56.9%; width: 12%; }
+.plushies li:nth-child(5) { left: 70.85%; width: 15.9%; }
+
+.plushie {
+  display: block;
+  width: 100%;
+  outline: none;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  transition: transform 320ms var(--ease-pop), filter 320ms ease;
+}
+
+.plushie img {
+  display: block;
+  width: 100%;
+}
+
+.plushie:hover,
+.plushie:focus-visible {
+  filter: drop-shadow(0 0 12px rgb(255 255 255 / 90%));
+  transform: scale(1.22) translateY(-3%);
+}
+
+.plushie.is-grabbed {
+  transition: transform 520ms var(--ease-out);
+  transform: translateY(-110%) scale(1.05);
+}
+
+.machine-controls {
+  position: absolute;
+  z-index: 2;
+  top: 65.5%;
+  left: 15.7%;
+  width: 37.1%;
+}
+
+.machine-screen {
+  position: absolute;
+  z-index: 2;
+  top: 70%;
+  left: 56%;
+  display: grid;
+  width: 28%;
+  height: 22%;
+  padding: 0 4%;
+  margin: 0;
+  place-items: center;
+  color: var(--pink-deep);
+  font-family: "Nunito", sans-serif;
+  font-size: clamp(12px, 2.1cqi, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* Little lever in the top-left corner: hover to reveal the big "back" sign */
+.works-back {
+  position: absolute;
+  z-index: 2; /* under the awning, so the lever hangs from it */
+  top: 1.2cqi;
+  left: 3.2%;
+  display: block;
+  width: 6cqi;
+  height: 15cqi;
+  outline: none;
+}
+
+.works-back img {
+  position: absolute;
+  top: 1.8cqi;
+  left: 50%;
+  transform-origin: 50% 0;
+  transition: opacity 220ms ease, transform 340ms var(--ease-pop);
+}
+
+.works-back .lever {
+  height: 6.2cqi;
+  transform: translateX(-50%);
+}
+
+.works-back .lever-back {
+  height: 11.5cqi;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.45);
+}
+
+.works-back:hover .lever,
+.works-back:focus-visible .lever {
+  opacity: 0;
+}
+
+.works-back:hover .lever-back,
+.works-back:focus-visible .lever-back {
+  opacity: 1;
+  transform: translateX(-50%) scale(1) rotate(-6deg);
+}
+
+/* =========================================================
+   Project detail panel
+   ========================================================= */
+
+.overlay-project {
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 40%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.project-panel {
+  position: relative;
+  width: min(92vw, calc(82vh * 2.145));
+  aspect-ratio: 2.145;
+  container-type: inline-size;
+}
+
+.panel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 40px rgb(69 48 47 / 18%));
+}
+
+.panel-claw {
+  position: absolute;
+  z-index: 2;
+  top: -5%;
+  left: -1.2%;
+  width: 6.5%;
+  transform-origin: 50% 0;
+  animation: sway 3.5s ease-in-out infinite alternate;
+}
+
+.panel-head {
+  position: absolute;
+  top: 5.5%;
+  left: 7.5%;
+  width: 62%;
+}
+
+.project-title {
+  margin: 0;
+}
+
+.project-title img {
+  display: block;
+  width: 72%;
+}
+
+.project-title .soon {
+  display: inline-block;
+  padding: 0.25em 0.7em 0.3em;
+  background: var(--pink);
+  clip-path: polygon(3% 0, 100% 8%, 97% 100%, 0 90%);
+  color: var(--brown);
+  font-family: "Nunito", sans-serif;
+  font-size: clamp(16px, 2.4cqi, 34px);
+  font-weight: 800;
+}
+
+.project-strip {
+  position: absolute;
+  top: 26%;
+  right: 2.4%; /* stays inside the panel border so the last photo is fully visible */
+  bottom: 8%;
+  left: 7.5%;
+  display: flex;
+  gap: 0.6cqi;
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+
+/* soft fade only on the side that still has more photos */
+.project-strip.has-more-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, #000 93%, transparent);
+}
+
+.project-strip.has-more-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%);
+  mask-image: linear-gradient(90deg, transparent, #000 7%);
+}
+
+.project-strip.has-more-left.has-more-right {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.project-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.project-strip.is-dragging {
+  cursor: grabbing;
+}
+
+.project-strip img {
+  width: auto;
+  height: 100%;
+  flex: 0 0 auto;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.project-strip .soon-note {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  color: #4f7ea6;
+  font-family: "Nunito", sans-serif;
+  font-size: clamp(14px, 2cqi, 28px);
+  font-weight: 700;
+  text-align: center;
+}
+
+.panel-back {
+  top: 5%;
+  right: 3%;
+  font-size: clamp(14px, 1.5cqi, 20px);
+}
+
+/* =========================================================
+   About me: the vanity mirror
+   ========================================================= */
+
+.overlay-about {
+  display: grid;
+  place-items: center;
+  background: rgb(255 251 237 / 50%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.about-stage {
+  position: relative;
+  width: min(96vw, calc(94vh * 1.507));
+  aspect-ratio: 1.507;
+}
+
+.about-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 40px rgb(69 48 47 / 16%));
+}
+
+.about-title {
+  position: absolute;
+  top: 19.3%;
+  left: 26.1%;
+  width: 47.6%;
+  margin: 0;
+}
+
+.about-title img,
+.about-text > img {
+  display: block;
+  width: 100%;
+}
+
+.about-photo {
+  position: absolute;
+  top: 47.1%;
+  left: 14.9%;
+  width: 26.5%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: transform 320ms var(--ease-pop);
+}
+
+.about-photo:hover {
+  transform: rotate(-2deg) scale(1.04);
+}
+
+.about-text {
+  position: absolute;
+  top: 44.7%;
+  left: 42.5%;
+  width: 43.9%;
+}
+
+.about-back {
+  top: 22px;
+  left: 22px;
+}
+
+/* =========================================================
+   Contact
+   ========================================================= */
+
+.overlay-contact {
+  display: grid;
+  place-items: center;
+  background: rgb(255 251 237 / 50%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.contact-card {
+  position: relative;
+  width: min(560px, 88vw);
+  padding: 72px clamp(28px, 6vw, 64px) 64px;
+  background: var(--yellow);
+  clip-path: polygon(0 4%, 100% 0, 97% 100%, 3% 95%);
+}
+
+.contact-heading {
+  margin: 0 0 18px;
+  color: var(--pink-deep);
+  font-family: "Nunito", sans-serif;
+  font-size: clamp(30px, 6vw, 46px);
+  font-weight: 800;
+}
+
+.contact-heading span {
+  display: inline-block;
+  padding: 0 0.35em 0.06em;
+  background: var(--blue);
+  clip-path: polygon(4% 0, 100% 10%, 96% 100%, 0 88%);
+  color: var(--brown);
+}
+
+.contact-lead {
+  margin: 0 0 26px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.contact-list {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.contact-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.contact-label {
+  min-width: 92px;
+  padding: 2px 10px 3px;
+  background: var(--brown);
+  color: #fbd3e3;
+  font-family: "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.contact-list a {
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+  transition: color 200ms ease;
+}
+
+.contact-list a:hover {
+  color: var(--pink-deep);
+}
+
+.contact-back {
+  top: 22px;
+  left: 22px;
+}
+
+@media (max-width: 650px) {
+  .room-lamp {
+    left: 4vh;
+  }
+
+  .pill-back {
+    min-width: 76px;
+    min-height: 36px;
+    font-size: 16px;
   }
 }
 
