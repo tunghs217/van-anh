@@ -137,6 +137,7 @@ Object.values(overlays).forEach((overlay) => overlay.setAttribute("tabindex", "-
 
 const hotspotWorks = document.getElementById("hotspot-works");
 const hotspotAbout = document.getElementById("hotspot-about");
+const hotspotContact = document.getElementById("hotspot-contact");
 const roomLamp = document.getElementById("room-lamp");
 
 const openSet = new Set();
@@ -182,6 +183,7 @@ const revealInRoom = (element) => {
 const homeAnchorFor = (name) => {
   if (name === "works") return hotspotWorks;
   if (name === "about") return hotspotAbout;
+  if (name === "contact") return hotspotContact;
   if (name === "menu") return roomLamp;
   return null;
 };
@@ -328,7 +330,7 @@ const closeOverlay = async (name, { toRoom }) => {
       overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motion(380), easing: "ease-in", fill: "forwards" }),
       panel.animate([{ transform: "none" }, { transform: "translateX(110vw) rotate(4deg)" }], { duration: motion(420), easing: "cubic-bezier(0.55, 0, 0.75, 0.2)", fill: "forwards" }),
     ];
-  } else if (toRoom && (name === "works" || name === "about")) {
+  } else if (toRoom && (name === "works" || name === "about" || name === "contact")) {
     // shrink back into the furniture it came from
     const anchor = homeAnchorFor(name);
     revealInRoom(anchor);

@@ -23,6 +23,12 @@
             <title id="room-title">Welcome to my home</title>
             <desc id="room-description">A panoramic pastel room with a sunny window, shelf, sofa, pink claw machine (my works), vanity (about me), clock and mannequin.</desc>
             <path fill="#fffbed" d="M0 0h2048v537H0z"/>
+            <defs>
+              <!-- silhouette of the arched door: the stand and phone are cut by its edge, like the original drawing -->
+              <mask id="door-mask" maskUnits="userSpaceOnUse" x="1600" y="0" width="448" height="537">
+                <image href="assets/door/door-mask.png" x="1742.92" y="65.22" width="230.86" height="355.72" preserveAspectRatio="none"/>
+              </mask>
+            </defs>
             <image href="assets/36.png" x="-50" y="354" width="2150" height="115.2" preserveAspectRatio="xMidYMid meet"/>
             <image href="assets/elements-23.png" x="136" y="47" width="302" height="306" preserveAspectRatio="xMidYMid meet"/>
             <image href="assets/elements-25.png" x="271" y="224" width="113" height="114" preserveAspectRatio="xMidYMid meet"/>
@@ -42,7 +48,17 @@
               <image href="assets/elements-33.png" x="1473" y="376" width="115" height="124" preserveAspectRatio="xMidYMid meet"/>
             </a>
             <image href="assets/elements-32.png" x="1650" y="104" width="86" height="129" preserveAspectRatio="xMidYMid meet"/>
-            <image href="assets/elements-34.png" x="1735" y="47" width="234" height="368" preserveAspectRatio="xMidYMid meet"/>
+            <!-- arched door with the phone on its stand (rebuilt from door.png, stand.png, phone.png) -->
+            <g class="door">
+              <g mask="url(#door-mask)">
+                <image href="assets/door/stand.png" x="1703.27" y="178.86" width="257.96" height="173.22" preserveAspectRatio="none"/>
+                <image class="phone-in-door" href="assets/door/phone.png" x="1746.65" y="152.89" width="76.57" height="56.63" preserveAspectRatio="none"/>
+              </g>
+              <image href="assets/door/door.png" x="1742.92" y="65.22" width="230.86" height="355.72" preserveAspectRatio="none"/>
+              <a class="phone-spot" id="hotspot-contact" href="#contact" aria-label="Pick up the phone — contact">
+                <image class="phone-pop" href="assets/door/phone.png" x="1746.65" y="152.89" width="76.57" height="56.63" preserveAspectRatio="none"/>
+              </a>
+            </g>
             <image href="assets/elements-21.png" x="-5" y="313" width="494" height="154" preserveAspectRatio="xMidYMid meet"/>
           </svg>
           <!-- Ceiling scallop on its own layer so the lamp rod tucks underneath it -->
@@ -94,18 +110,18 @@
 
     <!-- ===== Works: the claw machine ===== -->
     <section class="overlay overlay-works" id="works" role="dialog" aria-modal="true" aria-label="Works — claw machine" hidden>
-      <!-- Layout follows "41 - Artboard 47": one 16:10 frame with the scallop awning inside it -->
+      <!-- Layout follows "41 - Artboard 47": one 16:10 frame; the awning and lever hang from the top of the screen -->
+      <div class="works-awning" aria-hidden="true"></div>
+      <a class="works-back" href="#" data-route="home" aria-label="Back to home">
+        <img class="lever" src="assets/claw/lever.png" alt="" draggable="false">
+        <img class="lever-back" src="assets/claw/lever-back.png" alt="" draggable="false">
+      </a>
       <div class="works-stage">
         <img class="machine-bg" src="assets/claw/machine.png" alt="" draggable="false">
         <div class="claw" aria-hidden="true">
           <span class="claw-rod"></span>
           <img src="assets/claw/claw-upright.png" alt="" draggable="false">
         </div>
-        <div class="works-awning" aria-hidden="true"></div>
-        <a class="works-back" href="#" data-route="home" aria-label="Back to home">
-          <img class="lever" src="assets/claw/lever.png" alt="" draggable="false">
-          <img class="lever-back" src="assets/claw/lever-back.png" alt="" draggable="false">
-        </a>
         <ul class="plushies" aria-label="Pick a friend to see a project">
           <li><a class="plushie" href="#works/bloom" data-project="bloom"><img src="assets/claw/char-1.png" alt="Bloom in your own season (2026)" draggable="false"></a></li>
           <li><a class="plushie" href="#works/soon-1" data-project="soon-1"><img src="assets/claw/char-5.png" alt="Project coming soon" draggable="false"></a></li>

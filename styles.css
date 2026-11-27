@@ -7,6 +7,11 @@
   --cream: #fffbed;
   --pink: #f4b3ce;
   --pink-deep: #d66b99;
+  /* height of the room picture: the full screen height, but never so tall that the
+     "Hi, welcome" sign is cut on portrait tablets (its right edge sits at 91% of the height) */
+  --room-h: min(100dvh, 108vw);
+  /* scale for the small HUD bits (scroll bar, hint): grows from laptop to 27" screens */
+  --ui: clamp(10px, 0.72vw, 18px);
   font-family: "DM Sans", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -82,7 +87,7 @@ a {
 .panorama-image {
   display: block;
   width: auto;
-  height: 100%;
+  height: var(--room-h);
   max-width: none;
   user-select: none;
 }
@@ -114,12 +119,12 @@ a {
   position: fixed;
   z-index: 4;
   right: clamp(20px, 5vw, 76px);
-  bottom: 20px;
+  bottom: clamp(16px, 2.4dvh, 40px);
   display: flex;
-  width: min(310px, calc(100vw - 40px));
+  width: min(calc(var(--ui) * 31), calc(100vw - 40px));
   align-items: center;
-  gap: 14px;
-  padding: 10px 12px 10px 16px;
+  gap: calc(var(--ui) * 1.4);
+  padding: var(--ui) calc(var(--ui) * 1.2) var(--ui) calc(var(--ui) * 1.6);
   border: 1px solid rgb(234 223 202 / 90%);
   border-radius: 999px;
   background: rgb(255 251 237 / 94%);
@@ -130,18 +135,18 @@ a {
 .scroll-label {
   flex: 0 0 auto;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--ui);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .scroll-label span {
   color: var(--pink-deep);
-  font-size: 14px;
+  font-size: 1.4em;
 }
 
 .progress-track {
-  height: 4px;
+  height: calc(var(--ui) * 0.4);
   flex: 1;
   overflow: hidden;
   border-radius: 999px;
@@ -159,8 +164,8 @@ a {
 
 .next-button {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: calc(var(--ui) * 3);
+  height: calc(var(--ui) * 3);
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid #ecc5d4;
@@ -169,6 +174,7 @@ a {
   color: var(--pink-deep);
   cursor: pointer;
   font: inherit;
+  font-size: calc(var(--ui) * 1.4);
   transition: background 160ms ease, transform 160ms ease;
 }
 
@@ -186,10 +192,10 @@ a {
 .scroll-hint {
   position: fixed;
   z-index: 2;
-  bottom: 28px;
+  bottom: calc(clamp(16px, 2.4dvh, 40px) + var(--ui) * 1.9);
   left: clamp(20px, 5vw, 76px);
   color: var(--muted);
-  font-size: 9px;
+  font-size: calc(var(--ui) * 0.9);
   font-weight: 700;
   letter-spacing: 0.15em;
   pointer-events: none;
@@ -209,10 +215,6 @@ a {
 }
 
 @media (max-width: 650px) {
-  .panorama-image {
-    height: 100%;
-  }
-
   .tour-controls {
     right: 14px;
     bottom: 14px;
@@ -270,6 +272,27 @@ img {
   transform: scale(1.045);
 }
 
+/* Phone on the stand inside the arched door (opens "contact").
+   The phone you see normally is cut by the door edge; on hover an uncut copy pops out and zooms. */
+.phone-spot {
+  cursor: pointer;
+  outline: none;
+}
+
+.phone-pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  transition: opacity 200ms ease, transform 340ms var(--ease-pop), filter 340ms ease;
+}
+
+.phone-spot:hover .phone-pop,
+.phone-spot:focus-visible .phone-pop {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgb(255 214 232 / 95%)) drop-shadow(0 2px 3px rgb(214 107 153 / 45%));
+  transform: scale(1.3) rotate(-4deg);
+}
+
 /* Ceiling scallop layer: scrolls with the room but sits above the fixed lamp,
    so the lamp rod disappears under it like in the design */
 .panorama-awning {
@@ -288,11 +311,11 @@ img {
 .room-lamp {
   position: fixed;
   z-index: 5;
-  top: 4.8vh;
-  left: 12vh;
+  top: calc(var(--room-h) * 0.048);
+  left: calc(var(--room-h) * 0.12);
   display: block;
-  width: calc(17.7vh * 529 / 703);
-  height: 17.7vh;
+  width: calc(var(--room-h) * 0.177 * 529 / 703);
+  height: calc(var(--room-h) * 0.177);
   transform-origin: 50% 0;
   transition: transform 360ms var(--ease-pop);
   animation: sway 5s ease-in-out infinite alternate;
@@ -366,15 +389,15 @@ img {
   position: absolute;
   z-index: 3;
   display: inline-grid;
-  min-width: 92px;
-  min-height: 42px;
+  min-width: 4.85em;
+  min-height: 2.2em;
   place-items: center;
-  padding: 6px 22px 8px;
+  padding: 0.32em 1.15em 0.42em;
   background: var(--brown);
   clip-path: polygon(8% 0, 100% 6%, 94% 100%, 0 92%);
   color: #fbd3e3;
   font-family: "Nunito", sans-serif;
-  font-size: 19px;
+  font-size: clamp(16px, 1.15vw, 28px);
   font-weight: 800;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -393,7 +416,7 @@ img {
    ========================================================= */
 
 .overlay-menu {
-  background: rgb(255 255 255 / 82%);
+  background: rgb(255 255 255 / 40%);
   -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
 }
@@ -402,11 +425,13 @@ img {
    All positions are % of that frame (measured on the 2000 x 1250 reference). */
 .menu-stage {
   position: absolute;
-  top: 50%;
+  top: 0;
   left: 50%;
-  width: min(100vw, 160vh);
+  /* fills the screen height on laptops and landscape tablets (beam corners may run off the sides);
+     on portrait screens it can be up to 1.7x the screen width — the labels sit in the middle 48% */
+  width: min(160dvh, 170vw);
   aspect-ratio: 1.6;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
 }
 
 /* tilted lamp: rod and top of the shade run off the top edge */
@@ -428,17 +453,20 @@ img {
   transition: transform 320ms var(--ease-pop);
 }
 
-/* "back" sits on the bulb, as in the reference */
+/* "back" sits on the bulb (as in the reference) and only appears while the lamp is hovered */
 .menu-lamp-back {
   position: absolute;
   top: 93.8%;
   left: 42.6%;
   width: 10.7%;
-  transition: transform 320ms var(--ease-pop);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 220ms ease, transform 320ms var(--ease-pop);
 }
 
 .menu-lamp:hover .menu-lamp-back,
 .menu-lamp:focus-visible .menu-lamp-back {
+  opacity: 1;
   transform: scale(1.25);
 }
 
@@ -493,19 +521,33 @@ img {
    ========================================================= */
 
 .overlay-works {
+  --sw: min(100vw, 160dvh); /* width of the 16:10 machine frame */
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  /* matches the edge colours of machine.png so the sides blend in */
-  background: linear-gradient(#f391b9 26%, #f49abe 54%, #f5a7c5 82%, #f5b0ca);
+  justify-content: center; /* portrait tablets: the machine sits in the middle, awning stays at the top */
+  /* matches the edge colours of machine.png so the walls blend in; the colour stops follow the
+     machine frame (centred, height = --sw / 1.6), so there is no seam above/below it on portrait tablets */
+  --mh: calc(var(--sw) / 1.6);
+  --mt: calc(50% - var(--mh) / 2); /* top of the machine frame */
+  background: linear-gradient(
+    #f391b9 calc(var(--mt) + var(--mh) * 0.3),
+    #f496bc calc(var(--mt) + var(--mh) * 0.4),
+    #f49abe calc(var(--mt) + var(--mh) * 0.5),
+    #f49ec0 calc(var(--mt) + var(--mh) * 0.6),
+    #f4a2c3 calc(var(--mt) + var(--mh) * 0.7),
+    #f5a7c5 calc(var(--mt) + var(--mh) * 0.8),
+    #f6abc8 calc(var(--mt) + var(--mh) * 0.9),
+    #f6aec9 calc(var(--mt) + var(--mh) * 0.95),
+    #f4b0c9 calc(var(--mt) + var(--mh))
+  );
 }
 
 /* The whole frame "41 - Artboard 47" is 16:10. All sizes below are
    measured from that frame (% of frame width / height; 1cqi = 1% of width). */
 .works-stage {
   position: relative;
-  width: min(100vw, 160vh);
+  width: var(--sw);
   aspect-ratio: 1.6;
   margin: 0;
   container-type: inline-size;
@@ -516,19 +558,21 @@ img {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* machine.png has a 1px lighter line on its outer edges (export artefact): hide it so the
+     machine melts into the pink wall behind it */
+  clip-path: inset(0.2%);
 }
 
-/* scallop awning across the top of the frame (and the pink walls beside it) */
+/* scallop awning across the top of the screen (same size as in the frame: 6.08% of its width) */
 .works-awning {
   position: absolute;
   z-index: 3;
   top: 0;
-  left: 50%;
-  width: 100vw;
-  height: 6.08cqi;
+  left: 0;
+  width: 100%;
+  height: calc(var(--sw) * 0.0608);
   background: url("assets/claw/scallop.png") center top / auto 100% repeat-x;
   pointer-events: none;
-  transform: translateX(-50%);
 }
 
 /* Claw: hangs on a rod from under the awning; bottom of the arms at 41.6% height */
@@ -553,7 +597,7 @@ img {
 
 .claw-rod {
   position: absolute;
-  top: 0;
+  top: -100dvh; /* reaches up under the awning even when the machine sits lower (portrait) */
   left: 45.8%;
   width: 12.7%;
   bottom: calc(18.86cqi - 1cqi); /* runs into the top of the claw image */
@@ -632,7 +676,7 @@ img {
   place-items: center;
   color: var(--pink-deep);
   font-family: "Nunito", sans-serif;
-  font-size: clamp(12px, 2.1cqi, 30px);
+  font-size: max(11px, 2.1cqi);
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
@@ -643,29 +687,29 @@ img {
 .works-back {
   position: absolute;
   z-index: 2; /* under the awning, so the lever hangs from it */
-  top: 1.2cqi;
-  left: 3.2%;
+  top: calc(var(--sw) * 0.012);
+  left: calc((100% - var(--sw)) / 2 + var(--sw) * 0.032);
   display: block;
-  width: 6cqi;
-  height: 15cqi;
+  width: calc(var(--sw) * 0.06);
+  height: calc(var(--sw) * 0.15);
   outline: none;
 }
 
 .works-back img {
   position: absolute;
-  top: 1.8cqi;
+  top: calc(var(--sw) * 0.018);
   left: 50%;
   transform-origin: 50% 0;
   transition: opacity 220ms ease, transform 340ms var(--ease-pop);
 }
 
 .works-back .lever {
-  height: 6.2cqi;
+  height: calc(var(--sw) * 0.062);
   transform: translateX(-50%);
 }
 
 .works-back .lever-back {
-  height: 11.5cqi;
+  height: calc(var(--sw) * 0.115);
   opacity: 0;
   transform: translateX(-50%) scale(0.45);
 }
@@ -696,7 +740,7 @@ img {
 
 .project-panel {
   position: relative;
-  width: min(92vw, calc(82vh * 2.145));
+  width: min(92vw, calc(82dvh * 2.145));
   aspect-ratio: 2.145;
   container-type: inline-size;
 }
@@ -742,7 +786,7 @@ img {
   clip-path: polygon(3% 0, 100% 8%, 97% 100%, 0 90%);
   color: var(--brown);
   font-family: "Nunito", sans-serif;
-  font-size: clamp(16px, 2.4cqi, 34px);
+  font-size: max(16px, 2.4cqi);
   font-weight: 800;
 }
 
@@ -800,7 +844,7 @@ img {
   place-items: center;
   color: #4f7ea6;
   font-family: "Nunito", sans-serif;
-  font-size: clamp(14px, 2cqi, 28px);
+  font-size: max(14px, 2cqi);
   font-weight: 700;
   text-align: center;
 }
@@ -808,7 +852,7 @@ img {
 .panel-back {
   top: 5%;
   right: 3%;
-  font-size: clamp(14px, 1.5cqi, 20px);
+  font-size: max(12px, 1.5cqi);
 }
 
 /* =========================================================
@@ -816,6 +860,7 @@ img {
    ========================================================= */
 
 .overlay-about {
+  --aw: min(100vw, calc(94dvh * 1.507 * 1.05)); /* mirror width */
   display: block;
   overflow-x: hidden;
   overflow-y: auto; /* the enlarged mirror runs past the bottom edge: scroll to see the rest */
@@ -834,9 +879,10 @@ img {
    like the reference screenshot: the bottom of the mirror runs off-screen */
 .about-stage {
   position: relative;
-  width: min(100vw, calc(94vh * 1.507 * 1.05));
+  width: var(--aw);
   aspect-ratio: 1.507;
-  margin: 4vh auto 0;
+  /* 4% from the top on laptops/desktops; centred vertically when there is room (portrait tablets) */
+  margin: max(4dvh, calc((100dvh - var(--aw) / 1.507) / 2)) auto 0;
 }
 
 .about-frame {
@@ -886,8 +932,8 @@ img {
 
 .about-back {
   position: fixed;
-  top: 22px;
-  left: 22px;
+  top: clamp(14px, 1.4vw, 36px);
+  left: clamp(14px, 1.4vw, 36px);
 }
 
 /* =========================================================
@@ -904,17 +950,18 @@ img {
 
 .contact-card {
   position: relative;
-  width: min(560px, 88vw);
-  padding: 72px clamp(28px, 6vw, 64px) 64px;
+  width: min(34em, 88vw);
+  padding: 4.5em 4em 4em;
+  font-size: clamp(14px, 1.05vw, 24px);
   background: var(--yellow);
   clip-path: polygon(0 4%, 100% 0, 97% 100%, 3% 95%);
 }
 
 .contact-heading {
-  margin: 0 0 18px;
+  margin: 0 0 0.4em;
   color: var(--pink-deep);
   font-family: "Nunito", sans-serif;
-  font-size: clamp(30px, 6vw, 46px);
+  font-size: 2.85em;
   font-weight: 800;
 }
 
@@ -927,14 +974,14 @@ img {
 }
 
 .contact-lead {
-  margin: 0 0 26px;
-  font-size: 16px;
+  margin: 0 0 1.6em;
+  font-size: 1em;
   line-height: 1.5;
 }
 
 .contact-list {
   display: grid;
-  gap: 14px;
+  gap: 0.9em;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -944,25 +991,25 @@ img {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 14px;
+  gap: 0.25em 0.9em;
 }
 
 .contact-label {
-  min-width: 92px;
-  padding: 2px 10px 3px;
+  min-width: 6.5em;
+  padding: 0.15em 0.7em 0.2em;
   background: var(--brown);
   color: #fbd3e3;
   font-family: "Nunito", sans-serif;
-  font-size: 14px;
+  font-size: 0.875em;
   font-weight: 800;
 }
 
 .contact-list a {
-  font-size: 17px;
+  font-size: 1.06em;
   font-weight: 600;
   text-decoration-color: var(--pink);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 4px;
+  text-decoration-thickness: 0.18em;
+  text-underline-offset: 0.25em;
   transition: color 200ms ease;
 }
 
@@ -971,20 +1018,11 @@ img {
 }
 
 .contact-back {
-  top: 22px;
-  left: 22px;
+  top: clamp(14px, 1.4vw, 36px);
+  left: clamp(14px, 1.4vw, 36px);
 }
 
 @media (max-width: 650px) {
-  .room-lamp {
-    left: 4vh;
-  }
-
-  .pill-back {
-    min-width: 76px;
-    min-height: 36px;
-    font-size: 16px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
