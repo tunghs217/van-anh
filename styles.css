@@ -393,9 +393,9 @@ img {
    ========================================================= */
 
 .overlay-menu {
-  --u: min(1vh, 0.9vw);
-  display: flex;
-  justify-content: center;
+  /* menu unit: everything here is 2x the first version, laid out like "40 - Artboard 46"
+     (big lamp cut by the top edge, light beam filling the screen) */
+  --m: min(1vh, 0.9vw);
   background: rgb(255 251 237 / 42%);
   -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
@@ -403,18 +403,18 @@ img {
 
 .menu-stage {
   position: relative;
-  width: calc(var(--u) * 103);
+  width: 100%;
   height: 100%;
 }
 
 .menu-lamp {
   position: absolute;
-  z-index: 2;
-  top: 0;
+  z-index: 3;
+  top: calc(var(--m) * -38);
   left: 50%;
-  width: calc(var(--u) * 22.6);
-  height: calc(var(--u) * 30);
-  margin-left: calc(var(--u) * -11.3);
+  width: calc(var(--m) * 45.2);
+  height: calc(var(--m) * 60);
+  margin-left: calc(var(--m) * -22.6);
   transform-origin: 50% 0;
   outline: none;
 }
@@ -445,16 +445,19 @@ img {
 
 .menu-lamp:hover > img:first-child,
 .menu-lamp:focus-visible > img:first-child {
-  transform: scale(1.06);
+  transform: scale(1.04);
 }
 
 .menu-beam {
   position: absolute;
-  top: calc(var(--u) * 23);
-  left: 0;
-  width: calc(var(--u) * 103);
-  height: calc(var(--u) * 64.4);
+  z-index: 1;
+  top: calc(var(--m) * 12); /* starts right under the lamp shade */
+  left: 50%;
+  width: calc(var(--m) * 172); /* top edge = shade width, bottom spans the screen */
+  height: calc(var(--m) * 107.5);
+  margin-left: calc(var(--m) * -86);
   transform-origin: 50% 0;
+  pointer-events: none;
 }
 
 .beam-light {
@@ -467,6 +470,7 @@ img {
 
 .menu-item {
   position: absolute;
+  z-index: 2;
   display: block;
   outline: none;
   transition: transform 300ms var(--ease-pop), filter 300ms ease;
@@ -479,15 +483,16 @@ img {
 
 .menu-item:hover,
 .menu-item:focus-visible {
-  z-index: 2;
+  z-index: 3;
   filter: drop-shadow(0 6px 10px rgb(69 48 47 / 22%));
-  transform: scale(1.18) rotate(-2deg);
+  transform: scale(1.1) rotate(-2deg);
 }
 
-.menu-home { top: 24%; left: 26%; width: 20%; }
-.menu-about { top: 32%; left: 41%; width: 30%; }
-.menu-works { top: 51%; left: 27%; width: 27%; }
-.menu-contact { top: 66%; left: 48%; width: 25%; }
+/* positions relative to the screen centre, zig-zag like the design */
+.menu-home { top: calc(var(--m) * 29); left: calc(50% - var(--m) * 54); width: calc(var(--m) * 41.2); }
+.menu-about { top: calc(var(--m) * 33.3); left: calc(50% - var(--m) * 18.6); width: calc(var(--m) * 61.8); }
+.menu-works { top: calc(var(--m) * 57.6); left: calc(50% - var(--m) * 51.5); width: calc(var(--m) * 55.6); }
+.menu-contact { top: calc(var(--m) * 74.8); left: calc(50% - var(--m) * 1); width: calc(var(--m) * 51.5); }
 
 /* =========================================================
    Works: the claw machine
@@ -816,17 +821,27 @@ img {
    ========================================================= */
 
 .overlay-about {
-  display: grid;
-  place-items: center;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto; /* the enlarged mirror runs past the bottom edge: scroll to see the rest */
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   background: rgb(255 251 237 / 50%);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
+.overlay-about::-webkit-scrollbar {
+  display: none;
+}
+
+/* 1.05x the original size (94vh tall -> 98.7vh) and set lower on the screen,
+   like the reference screenshot: the bottom of the mirror runs off-screen */
 .about-stage {
   position: relative;
-  width: min(96vw, calc(94vh * 1.507));
+  width: min(100vw, calc(94vh * 1.507 * 1.05));
   aspect-ratio: 1.507;
+  margin: 4vh auto 0;
 }
 
 .about-frame {
@@ -873,6 +888,7 @@ img {
 }
 
 .about-back {
+  position: fixed;
   top: 22px;
   left: 22px;
 }
