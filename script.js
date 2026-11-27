@@ -99,7 +99,7 @@ nextButton.addEventListener("click", () => {
 
 const PROJECTS = {
   bloom: {
-    label: "bloom in your own season ♡",
+    label: "bloom in your\nown season ♡", // "\n" = line break on the machine screen
     titleImage: "assets/works/bloom-title.png",
     title: "Bloom in your own season (2026) — an exhibition exploring social pressure and embracing our own pace of growth.",
     photos: [
