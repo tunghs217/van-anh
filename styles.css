@@ -276,6 +276,18 @@ img {
   transform: scale(1.045);
 }
 
+/* Character sitting on the sofa: a slow, gentle "breathing" bob */
+.sofa-girl {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sofa-breathe 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes sofa-breathe {
+  from { transform: scale(1, 1); }
+  to { transform: scale(1.012, 0.985); }
+}
+
 /* Phone on the stand inside the arched door (opens "contact").
    The phone you see normally is cut by the door edge; on hover an uncut copy pops out and zooms. */
 .phone-spot {
@@ -891,6 +903,17 @@ img {
   transform: translateX(-50%);
 }
 
+/* projects with two slogans (PLART): both stickers next to each other */
+.project-quotes.is-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 4cqi;
+}
+
+.project-quotes.is-pair .project-quote:nth-child(2) {
+  margin-bottom: 0.6cqi;
+}
+
 .project-quote {
   grid-area: 1 / 1;
   justify-self: center;
@@ -1131,78 +1154,106 @@ img {
 .overlay-contact {
   display: grid;
   place-items: center;
-  background: rgb(255 251 237 / 50%);
+  background: rgb(255 253 246 / 78%);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
+/* Rotary-phone contact, laid out like "note frame" (936 x 574).
+   Every piece shares one scale: width % = artwork px x 0.01687. */
 .contact-card {
   position: relative;
-  width: min(34em, 88vw);
-  padding: 4.5em 4em 4em;
-  font-size: clamp(14px, 1.05vw, 24px);
-  background: var(--yellow);
-  clip-path: polygon(0 4%, 100% 0, 97% 100%, 3% 95%);
+  width: min(94vw, calc(88dvh * 1.631));
+  aspect-ratio: 936 / 574;
+  container-type: inline-size;
 }
 
-.contact-heading {
-  margin: 0 0 0.4em;
-  color: var(--pink-deep);
-  font-family: "Google Sans", sans-serif;
-  font-size: 2.85em;
-  font-weight: 800;
+.contact-card > * {
+  position: absolute;
+  display: block;
 }
 
-.contact-heading span {
-  display: inline-block;
-  padding: 0 0.35em 0.06em;
-  background: var(--blue);
-  clip-path: polygon(4% 0, 100% 10%, 96% 100%, 0 88%);
-  color: var(--brown);
+.contact-note { top: 7.5%; left: 4.1%; width: 52.5%; transition: transform 320ms var(--ease-pop); }
+.contact-note:hover { transform: rotate(-1.5deg) scale(1.03); }
+.contact-dial { top: 30.7%; left: 28%; width: 43.85%; }
+.contact-slogan { top: 92.3%; left: 25.9%; width: 46.1%; }
+
+/* flowers and buttons are placed by their centre */
+.dial-flower,
+.dial-key {
+  translate: -50% -50%;
 }
 
-.contact-lead {
-  margin: 0 0 1.6em;
-  font-size: 1em;
-  line-height: 1.5;
+.dial-flower {
+  width: 6.06%;
+  animation: flower-spin 9s linear infinite;
 }
 
-.contact-list {
-  display: grid;
-  gap: 0.9em;
-  padding: 0;
-  margin: 0;
-  list-style: none;
+.dial-flower-brown { top: 47.6%; left: 41.7%; }
+.dial-flower-pink { top: 47.4%; left: 58.7%; animation-direction: reverse; }
+.dial-flower-blue { top: 69.3%; left: 41.2%; animation-direction: reverse; }
+.dial-flower-yellow { top: 69.7%; left: 58.7%; }
+
+/* a click on any button makes the whole dial whirl once */
+.contact-card.is-dialing .dial-flower {
+  animation: flower-spin 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
-.contact-list li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25em 0.9em;
+@keyframes flower-spin {
+  to { rotate: 360deg; }
 }
 
-.contact-label {
-  min-width: 6.5em;
-  padding: 0.15em 0.7em 0.2em;
+.dial-key {
+  z-index: 2;
+  width: 5.2%;
+  border-radius: 50%;
+  outline: none;
+  transition: transform 300ms var(--ease-pop), filter 300ms ease;
+}
+
+.dial-key img {
+  display: block;
+  width: 100%;
+}
+
+.dial-linkedin { top: 42.7%; left: 49.9%; }
+.dial-instagram { top: 58%; left: 36.8%; }
+.dial-gmail { top: 58%; left: 63%; }
+.dial-behance { top: 75.3%; left: 49.9%; }
+
+.dial-key:hover,
+.dial-key:focus-visible {
+  z-index: 3;
+  filter: drop-shadow(0 0 0.6cqi rgb(255 214 232)) drop-shadow(0 0.3cqi 0.5cqi rgb(69 48 47 / 30%));
+  transform: scale(1.35) rotate(-8deg);
+}
+
+.dial-key:active {
+  transform: scale(1.15);
+}
+
+/* little label under the hovered button */
+.dial-key::after {
+  position: absolute;
+  top: 112%;
+  left: 50%;
+  padding: 0.25em 0.7em 0.35em;
   background: var(--brown);
+  clip-path: polygon(4% 0, 100% 8%, 96% 100%, 0 90%);
   color: #fbd3e3;
-  font-family: "Google Sans", sans-serif;
-  font-size: 0.875em;
-  font-weight: 800;
+  content: attr(data-tip);
+  font: 400 max(11px, 0.95cqi) / 1 "Google Sans", sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -0.4em) rotate(8deg);
+  transition: opacity 200ms ease, transform 260ms var(--ease-pop);
+  white-space: nowrap;
 }
 
-.contact-list a {
-  font-size: 1.06em;
-  font-weight: 600;
-  text-decoration-color: var(--pink);
-  text-decoration-thickness: 0.18em;
-  text-underline-offset: 0.25em;
-  transition: color 200ms ease;
-}
-
-.contact-list a:hover {
-  color: var(--pink-deep);
+.dial-key:hover::after,
+.dial-key:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(8deg) scale(0.8);
 }
 
 .contact-back {

@@ -555,7 +555,6 @@ function fillProject(id) {
       if (item.quote) {
         const quote = artwork(item.quote.file, item.quote.alt, item.quote.size);
         quote.className = "project-quote";
-        quote.figure = figure; // the sticker shows while its photo is the closest one to the middle
         projectQuotes.append(quote);
       }
       projectStrip.append(figure);
@@ -578,20 +577,11 @@ function fillProject(id) {
   });
 }
 
-// one slogan at a time (PLART has two): the one whose photo is nearest the middle of the strip
+// slogan stickers: shown together, side by side, under the middle of the panel
 const updateQuotes = () => {
   const quotes = [...projectQuotes.children];
-  if (!quotes.length) return;
-  const strip = projectStrip.getBoundingClientRect();
-  const middle = strip.left + strip.width / 2;
-  let best = quotes[0];
-  let bestDistance = Infinity;
-  quotes.forEach((quote) => {
-    const rect = quote.figure.getBoundingClientRect();
-    const distance = Math.abs(rect.left + rect.width / 2 - middle);
-    if (distance < bestDistance) { best = quote; bestDistance = distance; }
-  });
-  quotes.forEach((quote) => quote.classList.toggle("is-active", quote === best));
+  projectQuotes.classList.toggle("is-pair", quotes.length > 1);
+  quotes.forEach((quote) => quote.classList.add("is-active"));
 };
 
 // fade the edge only where there are more photos to scroll to
@@ -942,6 +932,17 @@ const mirror = (() => {
 
   return { start };
 })();
+
+/* Contact dial: pressing a button whirls the flowers (the link itself opens right away) */
+document.querySelectorAll(".dial-key").forEach((key) => {
+  key.addEventListener("click", () => {
+    const card = key.closest(".contact-card");
+    card.classList.remove("is-dialing");
+    void card.offsetWidth;
+    card.classList.add("is-dialing");
+    setTimeout(() => card.classList.remove("is-dialing"), 750);
+  });
+});
 
 /* =========================================================
    Wall clock: shows the visitor's local time

@@ -42,6 +42,8 @@
             <image href="assets/elements-25.png" x="271" y="224" width="113" height="114" preserveAspectRatio="xMidYMid meet"/>
             <image href="assets/elements-24.png" x="615" y="120" width="310" height="137" preserveAspectRatio="xMidYMid meet"/>
             <image href="assets/ele.png" x="449" y="213" width="415" height="306" preserveAspectRatio="xMidYMid meet"/>
+            <!-- Vân Anh's character sitting on the sofa, waving -->
+            <image class="sofa-girl" href="assets/room/girl-on-sofa.png" x="615.8" y="277.5" width="177.5" height="175.8"/>
             <a class="hotspot" id="hotspot-works" href="#works" aria-label="Open the claw machine — my works">
               <image href="assets/elements-35.png" x="935" y="168" width="412" height="337" preserveAspectRatio="xMidYMid meet"/>
               <image href="assets/claw/char-1.png" x="1017.0" y="322" width="47.4" height="48" preserveAspectRatio="xMidYMax meet"/>
@@ -202,15 +204,28 @@
 
     <!-- ===== Contact ===== -->
     <section class="overlay overlay-contact" id="contact" role="dialog" aria-modal="true" aria-labelledby="contact-heading" hidden>
+      <!-- Layout follows "note frame": a rotary phone dial, one button per way to reach Vân Anh -->
       <div class="contact-card">
-        <h2 class="contact-heading" id="contact-heading"><span>say hi</span> ♡</h2>
-        <p class="contact-lead">Have a project, a question or just want to chat? My door is always open.</p>
-        <!-- TODO: replace the placeholder contact details below with the real ones. -->
-        <ul class="contact-list">
-          <li><span class="contact-label">email</span><a href="mailto:your-email@example.com">your-email@example.com</a></li>
-          <li><span class="contact-label">instagram</span><a href="https://instagram.com/" target="_blank" rel="noopener">@your.instagram</a></li>
-          <li><span class="contact-label">behance</span><a href="https://behance.net/" target="_blank" rel="noopener">behance.net/your-name</a></li>
-        </ul>
+        <h2 class="visually-hidden" id="contact-heading">Contact</h2>
+        <img class="contact-note" src="assets/contact/note.png" alt="Knock knock! Have a project in mind, a question, or just want to say hi? The door's open and the tea's warm." draggable="false">
+        <img class="contact-dial" src="assets/contact/dial.png" alt="" draggable="false">
+        <img class="dial-flower dial-flower-brown" src="assets/contact/flower-brown.png" alt="" draggable="false">
+        <img class="dial-flower dial-flower-pink" src="assets/contact/flower-pink.png" alt="" draggable="false">
+        <img class="dial-flower dial-flower-blue" src="assets/contact/flower-blue.png" alt="" draggable="false">
+        <img class="dial-flower dial-flower-yellow" src="assets/contact/flower-yellow.png" alt="" draggable="false">
+          <a class="dial-key dial-linkedin" href="https://www.linkedin.com/in/v%C3%A2n-anh-tr%E1%BA%A7n" target="_blank" rel="noopener" aria-label="LinkedIn: Vân Anh Trần" data-tip="linkedin">
+            <img src="assets/contact/linkedin.png" alt="" draggable="false">
+          </a>
+          <a class="dial-key dial-instagram" href="https://www.instagram.com/cloudtom_/" target="_blank" rel="noopener" aria-label="Instagram: @cloudtom_" data-tip="@cloudtom_">
+            <img src="assets/contact/instagram.png" alt="" draggable="false">
+          </a>
+          <a class="dial-key dial-gmail" href="mailto:tranthivananh0427@gmail.com" aria-label="Send an email to tranthivananh0427@gmail.com" data-tip="tranthivananh0427@gmail.com">
+            <img src="assets/contact/gmail.png" alt="" draggable="false">
+          </a>
+          <a class="dial-key dial-behance" href="https://www.behance.net/tranthivananh" target="_blank" rel="noopener" aria-label="Behance: tranthivananh" data-tip="behance">
+            <img src="assets/contact/behance.png" alt="" draggable="false">
+          </a>
+        <img class="contact-slogan" src="assets/contact/slogan.png" alt="Cloudtom's door is always open" draggable="false">
       </div>
       <a class="pill-back contact-back" href="#" data-route="home" aria-label="Back to home">back</a>
     </section>
