@@ -1,4 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap");
+@font-face {
+  font-family: "Google Sans";
+  src: url("assets/fonts/GoogleSans-Regular.woff2") format("woff2");
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
@@ -12,8 +16,8 @@
   --room-h: min(100dvh, 108vw);
   /* scale for the small HUD bits (scroll bar, hint): grows from laptop to 27" screens */
   --ui: clamp(10px, 0.72vw, 18px);
-  font-family: "DM Sans", sans-serif;
-  font-synthesis: none;
+  font-family: "Google Sans", sans-serif;
+  font-synthesis: weight;
   text-rendering: optimizeLegibility;
 }
 
@@ -396,7 +400,7 @@ img {
   background: var(--brown);
   clip-path: polygon(8% 0, 100% 6%, 94% 100%, 0 92%);
   color: #fbd3e3;
-  font-family: "Nunito", sans-serif;
+  font-family: "Google Sans", sans-serif;
   font-size: clamp(16px, 1.15vw, 28px);
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -595,17 +599,20 @@ img {
   width: 100%;
 }
 
+/* The long claw image already includes its rod; this piece only extends it further up
+   (portrait tablets, and while the claw dips to grab). Same tilt as the drawing. */
 .claw-rod {
   position: absolute;
-  top: -100dvh; /* reaches up under the awning even when the machine sits lower (portrait) */
-  left: 45.8%;
-  width: 12.7%;
-  bottom: calc(18.86cqi - 1cqi); /* runs into the top of the claw image */
+  bottom: 30.7cqi;
+  left: 27.9%;
+  width: 13.8%;
+  height: 100dvh;
   box-sizing: border-box;
-  border: solid #5b3a2e;
+  border: solid #45302f;
   border-width: 0 max(1px, 0.14cqi);
   background: linear-gradient(90deg, #f18ab6, #f7c3d8);
-  transform: translateX(-50%);
+  transform: translateX(-50%) rotate(-5.1deg);
+  transform-origin: 50% 100%;
 }
 
 /* Friends: absolute positions and widths measured from the design */
@@ -675,7 +682,7 @@ img {
   margin: 0;
   place-items: center;
   color: var(--pink-deep);
-  font-family: "Nunito", sans-serif;
+  font-family: "Google Sans", sans-serif;
   font-size: max(11px, 2.1cqi);
   font-weight: 800;
   line-height: 1.15;
@@ -765,18 +772,28 @@ img {
 
 .panel-head {
   position: absolute;
-  top: 5.5%;
+  top: 6%;
   left: 7.5%;
-  width: 62%;
+  width: 80%;
 }
 
 .project-title {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqi;
   margin: 0;
 }
 
-.project-title img {
+/* all header artwork shares one scale: --size = height in the original export */
+.project-title img,
+.project-sub img {
   display: block;
-  width: 72%;
+  width: auto;
+  height: calc(var(--size) * 0.0178cqi);
+}
+
+.project-sub {
+  margin: 1.2cqi 0 0;
 }
 
 .project-title .soon {
@@ -785,19 +802,19 @@ img {
   background: var(--pink);
   clip-path: polygon(3% 0, 100% 8%, 97% 100%, 0 90%);
   color: var(--brown);
-  font-family: "Nunito", sans-serif;
+  font-family: "Google Sans", sans-serif;
   font-size: max(16px, 2.4cqi);
   font-weight: 800;
 }
 
 .project-strip {
   position: absolute;
-  top: 26%;
+  top: 25%;
   right: 2.4%; /* stays inside the panel border so the last photo is fully visible */
-  bottom: 8%;
+  bottom: 4%;
   left: 7.5%;
   display: flex;
-  gap: 0.6cqi;
+  gap: 1cqi;
   overflow-x: auto;
   overflow-y: hidden;
   cursor: grab;
@@ -830,12 +847,92 @@ img {
   cursor: grabbing;
 }
 
-.project-strip img {
-  width: auto;
+.project-photo {
+  position: relative;
   height: 100%;
   flex: 0 0 auto;
-  border-radius: 4px;
+  margin: 0;
+  cursor: zoom-in;
+  outline: none;
+  transition: transform 260ms var(--ease-pop), filter 260ms ease;
+}
+
+.project-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+}
+
+.project-photo:hover,
+.project-photo:focus-visible {
+  z-index: 1;
+  filter: drop-shadow(0 6px 14px rgb(69 48 47 / 25%));
+  transform: scale(1.02);
+}
+
+.project-strip.is-dragging .project-photo {
+  cursor: grabbing;
+}
+
+.project-photo.is-page {
+  height: 76%;
+  align-self: center;
+}
+
+/* slogan stickers: fixed at the bottom centre of the panel, half over its border */
+.project-quotes {
+  position: absolute;
+  z-index: 3;
+  bottom: -3.5%;
+  left: 50%;
+  display: grid;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.project-quote {
+  grid-area: 1 / 1;
+  justify-self: center;
+  align-self: end;
+  width: auto;
+  height: calc(var(--size) * 0.0178cqi);
+  opacity: 0;
+  transform: translateY(12%) rotate(-2deg);
+  transition: opacity 360ms ease, transform 420ms var(--ease-pop);
+}
+
+.project-quote.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.project-text {
+  flex: 0 0 auto;
+  margin: 0 1.2cqi;
+  color: var(--brown);
+  font-size: max(8px, 1.13cqi);
+  line-height: 1.22;
+  user-select: none;
+}
+
+.project-text > img {
+  display: block;
+  height: 3cqi;
+  margin-bottom: 1.4cqi;
+}
+
+.project-columns {
+  display: flex;
+  gap: 2.2em;
+}
+
+.project-columns > div {
+  width: 20.5em;
+}
+
+.project-columns p {
+  margin: 0 0 1.2em;
 }
 
 .project-strip .soon-note {
@@ -843,7 +940,7 @@ img {
   width: 100%;
   place-items: center;
   color: #4f7ea6;
-  font-family: "Nunito", sans-serif;
+  font-family: "Google Sans", sans-serif;
   font-size: max(14px, 2cqi);
   font-weight: 700;
   text-align: center;
@@ -911,26 +1008,117 @@ img {
   transform: rotate(-2deg) scale(1.04);
 }
 
-.about-hi { top: 19.3%; left: 26.13%; width: 17.85%; }
-.about-name { top: 24.78%; left: 30.69%; width: 43.01%; }
-.about-card { top: 44.75%; left: 42.53%; width: 43.84%; }
-.about-welcome { top: 46.12%; left: 44.82%; width: 21.64%; }
+.about-hi { top: 18.6%; left: 17.4%; width: 17.5%; }
+.about-name { top: 27.1%; left: 17.8%; width: 43.8%; }
+.about-welcome { top: 36.1%; left: 65.5%; width: 17.5%; }
+.about-note-1 { top: 46.1%; left: 49.4%; width: 22.7%; }
+.about-note-2 { top: 55.9%; left: 52.1%; width: 32.3%; }
+.about-note-3 { top: 69.6%; left: 47%; width: 29.3%; }
+.about-note-4 { top: 83.2%; left: 55.4%; width: 26.4%; }
 
-/* the "welcome" banner always stays on top of the yellow card, even when the card is hovered */
-.about-welcome,
-.about-welcome:hover {
-  z-index: 3;
+/* the paper notes are small: zoom them more so they are comfortable to read */
+.about-note:hover {
+  z-index: 4;
+  transform: rotate(-1deg) scale(1.3);
 }
 
 .about-photo {
-  top: 47.1%;
-  left: 14.9%;
+  top: 51%;
+  left: 16.2%;
   width: 26.5%;
   aspect-ratio: 1;
   object-fit: cover;
 }
 
+/* Foggy mirror intro */
+.mirror {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  touch-action: none;
+  transition: opacity 700ms ease;
+}
+
+.mirror.is-clear {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mirror canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mirror-fog {
+  filter: blur(12px) brightness(1.06);
+  opacity: 0.85;
+  /* keep the blur inside the glass */
+  clip-path: inset(13.5% 10.8% 1.2% 11.4% round 5% 5% 0 0);
+}
+
+.mirror.is-wiping {
+  cursor: none;
+}
+
+.mirror-brush {
+  position: absolute;
+  top: 67.4%;
+  left: 46.2%;
+  width: 8.73%;
+  aspect-ratio: 51 / 68;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mirror-brush img {
+  position: absolute;
+}
+
+.mirror-brush-tool {
+  top: 0;
+  left: 21.6%;
+  width: 78.4%;
+}
+
+.mirror-brush-hand {
+  top: 45.5%;
+  left: 0;
+  width: 50%;
+}
+
+.mirror:not(.is-wiping) .mirror-brush {
+  animation: dab 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes dab {
+  from { rotate: -3deg; }
+  to { rotate: 5deg; }
+}
+
+.mirror-hint {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  padding: 0.35em 1.1em 0.45em;
+  border: 0;
+  background: var(--brown);
+  clip-path: polygon(3% 0, 100% 8%, 97% 100%, 0 90%);
+  color: #fbd3e3;
+  cursor: pointer;
+  font: 700 clamp(13px, 1.2vw, 26px) "Google Sans", sans-serif;
+  transform: translateX(-50%);
+  transition: opacity 300ms ease;
+}
+
+.mirror.is-wiping .mirror-hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .about-back {
+  z-index: 8;
   position: fixed;
   top: clamp(14px, 1.4vw, 36px);
   left: clamp(14px, 1.4vw, 36px);
@@ -960,7 +1148,7 @@ img {
 .contact-heading {
   margin: 0 0 0.4em;
   color: var(--pink-deep);
-  font-family: "Nunito", sans-serif;
+  font-family: "Google Sans", sans-serif;
   font-size: 2.85em;
   font-weight: 800;
 }
@@ -999,7 +1187,7 @@ img {
   padding: 0.15em 0.7em 0.2em;
   background: var(--brown);
   color: #fbd3e3;
-  font-family: "Nunito", sans-serif;
+  font-family: "Google Sans", sans-serif;
   font-size: 0.875em;
   font-weight: 800;
 }
@@ -1022,7 +1210,149 @@ img {
   left: clamp(14px, 1.4vw, 36px);
 }
 
-@media (max-width: 650px) {
+/* =========================================================
+   Photo viewer
+   ========================================================= */
+
+.viewer {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(45 28 32 / 86%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  outline: none;
+}
+
+.viewer[hidden] {
+  display: none;
+}
+
+.viewer-frame {
+  display: grid;
+  justify-items: center;
+  gap: 1.2vh;
+  margin: 0;
+}
+
+.viewer-image {
+  display: block;
+  max-width: min(86vw, 1800px);
+  max-height: 84dvh;
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 35%);
+  user-select: none;
+}
+
+.viewer-image.is-turning {
+  animation: viewer-in 320ms var(--ease-out);
+}
+
+@keyframes viewer-in {
+  from { opacity: 0; transform: translateX(var(--from, 30px)) scale(0.98); }
+}
+
+.viewer-count {
+  color: #fbd3e3;
+  font-size: clamp(13px, 1vw, 20px);
+  letter-spacing: 0.08em;
+}
+
+.viewer-button,
+.viewer-close {
+  position: absolute;
+  display: grid;
+  width: clamp(44px, 3.6vw, 70px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 251 237 / 92%);
+  color: var(--brown);
+  cursor: pointer;
+  font: 400 clamp(26px, 2.2vw, 44px) / 1 "Google Sans", sans-serif;
+  transition: transform 220ms var(--ease-pop), background 200ms ease;
+}
+
+.viewer-button:hover,
+.viewer-close:hover,
+.viewer-button:focus-visible,
+.viewer-close:focus-visible {
+  background: #fff;
+  outline: none;
+  transform: scale(1.12);
+}
+
+.viewer-prev { top: 50%; left: 2.5vw; translate: 0 -50%; }
+.viewer-next { top: 50%; right: 2.5vw; translate: 0 -50%; }
+.viewer-close { top: 2.5vh; right: 2.5vw; }
+
+/* =========================================================
+   Loading screen: her eyes look around / follow the mouse
+   ========================================================= */
+
+.loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#f391b9 26%, #f8bdd5 64%, #fde3ec);
+  transition: opacity 500ms ease, visibility 500ms;
+  animation: loader-failsafe 1ms 12s forwards; /* never trap the visitor if the script fails */
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes loader-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+
+.loader-head {
+  position: relative;
+  width: clamp(200px, 21.5vw, 560px);
+  aspect-ratio: 844 / 575;
+  transition: transform 500ms var(--ease-out);
+  animation: loader-bob 1.5s ease-in-out infinite alternate;
+}
+
+.loader.is-done .loader-head {
+  transform: scale(1.5);
+}
+
+.loader-head > img {
+  width: 100%;
+}
+
+.loader-eye {
+  position: absolute;
+  width: 10.7%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.loader-eye-left { top: 53.8%; left: 48.1%; }
+.loader-eye-right { top: 48.6%; left: 58.9%; }
+
+.loader-eye img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56%;
+  transform: translate(calc(-50% + var(--look-x, 0) * 45%), calc(-50% + var(--look-y, 0.8) * 45%));
+}
+
+@keyframes loader-bob {
+  from { rotate: -3deg; translate: 0 4%; }
+  to { rotate: 3deg; translate: 0 -4%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -93,28 +93,7 @@ nextButton.addEventListener("click", () => {
   tour.scrollBy({ left: tour.clientWidth * 0.9, behavior: "smooth" });
 });
 
-/* =========================================================
-   Project data — add more projects here
-   ========================================================= */
-
-const PROJECTS = {
-  bloom: {
-    label: "bloom in your\nown season ♡", // "\n" = line break on the machine screen
-    titleImage: "assets/works/bloom-title.png",
-    title: "Bloom in your own season (2026) — an exhibition exploring social pressure and embracing our own pace of growth.",
-    photos: [
-      ["assets/works/bloom-01.jpg", "Immersive projection room with glowing flowers in vases"],
-      ["assets/works/bloom-02.jpg", "The expected timeline wall in the exhibition"],
-      ["assets/works/bloom-03.jpg", "Bloom in your own season stickers and printed matter"],
-      ["assets/works/bloom-04.jpg", "Exhibition booth with posters, flowers and a laptop"],
-      ["assets/works/bloom-05.jpg", "Table with prints, stickers and a flower vase"],
-      ["assets/works/bloom-06.jpg", "Exhibition table with laptop, flowers and printed materials"],
-      ["assets/works/bloom-07.jpg", "Sticker jars and a lamp on the exhibition table"],
-      ["assets/works/bloom-08.jpg", "A visitor adding a flower to the interactive wall"],
-    ],
-  },
-};
-
+// PROJECTS lives in projects.js
 const projectFor = (id) => PROJECTS[id] ?? null;
 
 /* =========================================================
@@ -295,6 +274,7 @@ const openProject = () => {
   const panel = overlay.querySelector(".project-panel");
   const strip = overlay.querySelector(".project-strip");
   const photos = [...strip.children];
+  strip.scrollLeft = 0; // every project opens on its first photo
 
   return track("project", [
     overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motion(300), easing: "ease-out" }),
@@ -392,6 +372,7 @@ const render = () => {
   const sourceElement = trigger;
   trigger = null;
 
+  if (route.name !== "project") viewer.close();
   if (route.name === "project") {
     fillProject(route.id);
   }
@@ -423,6 +404,7 @@ const render = () => {
     if (name === "menu") openMenu();
     else if (name === "project") openProject();
     else openZoom(name, sourceRect);
+    if (name === "about") mirror.start();
   });
 
   if (route.name === "project") {
@@ -487,6 +469,10 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (viewer.isOpen()) {
+    viewer.key(event);
+    return;
+  }
   if (event.key === "Escape") goUp();
 });
 
@@ -498,29 +484,81 @@ window.addEventListener("hashchange", render);
    ========================================================= */
 
 const projectTitle = overlays.project.querySelector(".project-title");
+const projectSub = overlays.project.querySelector(".project-sub");
 const projectStrip = overlays.project.querySelector(".project-strip");
+const projectQuotes = overlays.project.querySelector(".project-quotes");
+let gallery = []; // photos of the open project, in order, for the viewer
 
 function fillProject(id) {
   if (id === currentProject) return;
   const project = projectFor(id);
   projectTitle.replaceChildren();
+  projectSub.replaceChildren();
+  projectQuotes.replaceChildren();
+  gallery = [];
   projectStrip.replaceChildren();
   projectStrip.scrollLeft = 0;
 
   if (project) {
-    const titleImage = new Image();
-    titleImage.src = project.titleImage;
-    titleImage.alt = project.title;
-    titleImage.draggable = false;
-    projectTitle.append(titleImage);
+    const folder = `assets/projects/${id}/`;
+    const artwork = (file, alt, size) => {
+      const image = new Image();
+      image.src = folder + file;
+      image.alt = alt;
+      image.draggable = false;
+      image.style.setProperty("--size", size);
+      return image;
+    };
 
-    project.photos.forEach(([src, alt]) => {
-      const photo = new Image();
-      photo.src = src;
-      photo.alt = alt;
-      photo.draggable = false;
-      photo.decoding = "async";
-      projectStrip.append(photo);
+    projectTitle.append(artwork("title.png", project.title, project.size.title), artwork("tag.png", project.tag, project.size.tag));
+    projectSub.append(artwork("sub.png", project.sub, project.size.sub));
+
+    project.items.forEach((item) => {
+      if (item.type === "text") {
+        const block = document.createElement("section");
+        block.className = "project-text";
+        const heading = new Image();
+        heading.src = `assets/projects/${item.kind}.png`;
+        heading.alt = item.kind === "overview" ? "Overview" : "Project approach";
+        heading.draggable = false;
+        const columns = document.createElement("div");
+        columns.className = "project-columns";
+        item.columns.forEach((paragraphs) => {
+          const column = document.createElement("div");
+          paragraphs.forEach((words) => {
+            const p = document.createElement("p");
+            p.textContent = words;
+            column.append(p);
+          });
+          columns.append(column);
+        });
+        block.append(heading, columns);
+        projectStrip.append(block);
+        return;
+      }
+
+      const figure = document.createElement("figure");
+      figure.className = `project-photo${item.type === "page" ? " is-page" : ""}`;
+      figure.tabIndex = 0;
+      figure.setAttribute("role", "button");
+      figure.setAttribute("aria-label", `Enlarge photo: ${item.alt}`);
+      figure.dataset.index = String(gallery.length);
+      gallery.push({ src: folder + item.file, alt: item.alt });
+      figure.style.aspectRatio = `${item.w} / ${item.h}`; // reserves the space, so lazy loading never shifts the strip
+      const picture = new Image(item.w, item.h);
+      picture.loading = "lazy";
+      picture.decoding = "async";
+      picture.alt = item.alt;
+      picture.draggable = false;
+      picture.src = folder + item.file;
+      figure.append(picture);
+      if (item.quote) {
+        const quote = artwork(item.quote.file, item.quote.alt, item.quote.size);
+        quote.className = "project-quote";
+        quote.figure = figure; // the sticker shows while its photo is the closest one to the middle
+        projectQuotes.append(quote);
+      }
+      projectStrip.append(figure);
     });
   } else {
     const soon = document.createElement("span");
@@ -533,11 +571,32 @@ function fillProject(id) {
     note.textContent = "This little friend is still working on a new project. Come back soon!";
     projectStrip.append(note);
   }
-  requestAnimationFrame(updateStripEdges);
+  projectStrip.scrollLeft = 0;
+  requestAnimationFrame(() => {
+    projectStrip.scrollLeft = 0;
+    updateStripEdges();
+  });
 }
+
+// one slogan at a time (PLART has two): the one whose photo is nearest the middle of the strip
+const updateQuotes = () => {
+  const quotes = [...projectQuotes.children];
+  if (!quotes.length) return;
+  const strip = projectStrip.getBoundingClientRect();
+  const middle = strip.left + strip.width / 2;
+  let best = quotes[0];
+  let bestDistance = Infinity;
+  quotes.forEach((quote) => {
+    const rect = quote.figure.getBoundingClientRect();
+    const distance = Math.abs(rect.left + rect.width / 2 - middle);
+    if (distance < bestDistance) { best = quote; bestDistance = distance; }
+  });
+  quotes.forEach((quote) => quote.classList.toggle("is-active", quote === best));
+};
 
 // fade the edge only where there are more photos to scroll to
 const updateStripEdges = () => {
+  updateQuotes();
   const max = projectStrip.scrollWidth - projectStrip.clientWidth;
   projectStrip.classList.toggle("has-more-left", projectStrip.scrollLeft > 2);
   projectStrip.classList.toggle("has-more-right", projectStrip.scrollLeft < max - 2);
@@ -554,24 +613,37 @@ projectStrip.addEventListener("wheel", (event) => {
   }
 }, { passive: false });
 
-// drag to scroll
+// drag to scroll; a press that hardly moves is a click and opens the viewer
 let drag = null;
+let pressed = null;
 projectStrip.addEventListener("pointerdown", (event) => {
+  pressed = { x: event.clientX, figure: event.target.closest(".project-photo") };
   if (event.pointerType !== "mouse") return;
   drag = { x: event.clientX, left: projectStrip.scrollLeft };
   projectStrip.setPointerCapture(event.pointerId);
-  projectStrip.classList.add("is-dragging");
 });
 projectStrip.addEventListener("pointermove", (event) => {
   if (!drag) return;
+  if (Math.abs(event.clientX - drag.x) > 6) projectStrip.classList.add("is-dragging");
   projectStrip.scrollLeft = drag.left - (event.clientX - drag.x);
 });
-const endDrag = () => {
+const endDrag = (event) => {
+  const tap = pressed && event.type === "pointerup" && Math.abs(event.clientX - pressed.x) < 7;
+  if (tap && pressed.figure) viewer.open(Number(pressed.figure.dataset.index));
   drag = null;
+  pressed = null;
   projectStrip.classList.remove("is-dragging");
 };
 projectStrip.addEventListener("pointerup", endDrag);
 projectStrip.addEventListener("pointercancel", endDrag);
+
+projectStrip.addEventListener("keydown", (event) => {
+  const figure = event.target.closest?.(".project-photo");
+  if (figure && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    viewer.open(Number(figure.dataset.index));
+  }
+});
 
 projectStrip.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -580,6 +652,75 @@ projectStrip.addEventListener("keydown", (event) => {
     projectStrip.scrollBy({ left: (event.key === "ArrowRight" ? 1 : -1) * projectStrip.clientWidth * 0.6, behavior: "smooth" });
   }
 });
+
+/* =========================================================
+   Photo viewer: big photo, ← → to browse, Esc / × / backdrop to close
+   ========================================================= */
+
+const viewer = (() => {
+  const root = document.getElementById("viewer");
+  const image = root.querySelector(".viewer-image");
+  const count = root.querySelector(".viewer-count");
+  let index = 0;
+  let returnFocus = null;
+
+  const show = (next, direction = 0) => {
+    index = (next + gallery.length) % gallery.length;
+    const item = gallery[index];
+    image.src = item.src;
+    image.alt = item.alt;
+    count.textContent = `${index + 1} / ${gallery.length}`;
+    image.classList.remove("is-turning");
+    image.style.setProperty("--from", `${direction * 40}px`);
+    if (!reduceMotion.matches) {
+      void image.offsetWidth; // restart the animation
+      image.classList.add("is-turning");
+    }
+    // warm up the neighbours so browsing feels instant
+    [index - 1, index + 1].forEach((n) => { new Image().src = gallery[(n + gallery.length) % gallery.length].src; });
+  };
+
+  const open = (start) => {
+    if (!gallery.length || Number.isNaN(start)) return;
+    returnFocus = document.activeElement;
+    root.hidden = false;
+    show(start);
+    root.focus({ preventScroll: true });
+    if (!reduceMotion.matches) root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+  };
+
+  const close = () => {
+    if (root.hidden) return;
+    root.hidden = true;
+    // keep the strip where the visitor stopped browsing
+    const figure = projectStrip.querySelector(`[data-index="${index}"]`);
+    figure?.scrollIntoView({ block: "nearest", inline: "center" });
+    (figure ?? returnFocus)?.focus?.({ preventScroll: true });
+  };
+
+  const key = (event) => {
+    if (event.key === "ArrowRight") { event.preventDefault(); show(index + 1, 1); }
+    else if (event.key === "ArrowLeft") { event.preventDefault(); show(index - 1, -1); }
+    else if (event.key === "Escape") { event.preventDefault(); close(); }
+  };
+
+  root.querySelector(".viewer-prev").addEventListener("click", () => show(index - 1, -1));
+  root.querySelector(".viewer-next").addEventListener("click", () => show(index + 1, 1));
+  root.querySelector(".viewer-close").addEventListener("click", close);
+  root.addEventListener("click", (event) => { if (event.target === root || event.target.classList.contains("viewer-frame")) close(); });
+
+  // swipe on touch screens
+  let swipe = null;
+  root.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") swipe = event.clientX; });
+  root.addEventListener("pointerup", (event) => {
+    if (swipe === null) return;
+    const dx = event.clientX - swipe;
+    swipe = null;
+    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+
+  return { open, close, key, isOpen: () => !root.hidden };
+})();
 
 /* =========================================================
    Claw machine: the claw patrols left/right, follows the
@@ -695,6 +836,163 @@ const claw = (() => {
   window.addEventListener("resize", place);
 
   return { sync, grab };
+})();
+
+/* =========================================================
+   About me: foggy mirror, wiped clean with the make-up brush
+   ========================================================= */
+
+const mirror = (() => {
+  const root = document.getElementById("mirror");
+  const scene = root.querySelector(".mirror-scene");
+  const fog = root.querySelector(".mirror-fog");
+  const brush = root.querySelector(".mirror-brush");
+  const picture = new Image();
+  picture.src = "assets/about/v2/mirror.png";
+
+  // the glass, as fractions of the mirror frame, split into cells to measure how much is wiped
+  const GLASS = { left: 0.115, top: 0.137, right: 0.89, bottom: 0.985 };
+  const COLS = 16;
+  const ROWS = 11;
+  const ENOUGH = 0.5;
+  const RADIUS = 0.085; // of the mirror width
+  let wiped = new Set();
+  let last = null;
+  let stamp = null;
+
+  const paint = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    [scene, fog].forEach((canvas) => {
+      canvas.width = Math.round(root.clientWidth * ratio);
+      canvas.height = Math.round(root.clientHeight * ratio);
+      canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+    });
+    const size = Math.max(2, Math.round(scene.width * RADIUS * 2));
+    stamp = document.createElement("canvas");
+    stamp.width = stamp.height = size;
+    const ink = stamp.getContext("2d");
+    const soft = ink.createRadialGradient(size / 2, size / 2, size * 0.28, size / 2, size / 2, size / 2);
+    soft.addColorStop(0, "#000");
+    soft.addColorStop(1, "transparent");
+    ink.fillStyle = soft;
+    ink.fillRect(0, 0, size, size);
+    wiped = new Set();
+    last = null;
+  };
+
+  const clear = () => {
+    if (root.classList.contains("is-clear")) return;
+    root.classList.add("is-clear");
+    setTimeout(() => { if (root.classList.contains("is-clear")) root.hidden = true; }, 720);
+  };
+
+  const start = async () => {
+    if (reduceMotion.matches) return;
+    root.hidden = false;
+    root.classList.remove("is-clear", "is-wiping");
+    brush.style.transform = "";
+    await picture.decode().catch(() => null);
+    if (!picture.naturalWidth) { root.hidden = true; return; } // never hide the content behind a missing image
+    paint();
+  };
+
+  const wipeAt = (x, y) => {
+    [[scene, 1], [fog, 0.72]].forEach(([canvas, scale]) => {
+      const context = canvas.getContext("2d");
+      const size = stamp.width * scale;
+      context.globalCompositeOperation = "destination-out";
+      context.drawImage(stamp, x * canvas.width - size / 2, y * canvas.height - size / 2, size, size);
+    });
+    const aspect = root.clientWidth / root.clientHeight;
+    for (let row = 0; row < ROWS; row += 1) {
+      for (let col = 0; col < COLS; col += 1) {
+        const cx = GLASS.left + ((col + 0.5) / COLS) * (GLASS.right - GLASS.left);
+        const cy = GLASS.top + ((row + 0.5) / ROWS) * (GLASS.bottom - GLASS.top);
+        if (Math.hypot(cx - x, (cy - y) / aspect) < RADIUS * 0.8) wiped.add(row * COLS + col);
+      }
+    }
+    if (wiped.size > COLS * ROWS * ENOUGH) clear();
+  };
+
+  const move = (event) => {
+    if (!stamp || root.classList.contains("is-clear")) return;
+    if (event.target.closest(".mirror-hint") && !root.classList.contains("is-wiping")) return;
+    const rect = root.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    root.classList.add("is-wiping");
+    // the bristles sit at 70% / 10% of the brush drawing
+    const dx = x * root.clientWidth - (brush.offsetLeft + brush.offsetWidth * 0.7);
+    const dy = y * root.clientHeight - (brush.offsetTop + brush.offsetHeight * 0.1);
+    brush.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+
+    const from = last ?? { x, y };
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / (RADIUS * 0.3)));
+    for (let i = 1; i <= steps; i += 1) {
+      wipeAt(from.x + ((x - from.x) * i) / steps, from.y + ((y - from.y) * i) / steps);
+    }
+    last = { x, y };
+  };
+
+  root.addEventListener("pointerdown", (event) => { last = null; move(event); });
+  root.addEventListener("pointermove", move);
+  root.addEventListener("pointerleave", () => { last = null; });
+  root.querySelector(".mirror-hint").addEventListener("click", clear);
+  window.addEventListener("resize", () => { if (!root.hidden && stamp) paint(); });
+
+  return { start };
+})();
+
+/* =========================================================
+   Wall clock: shows the visitor's local time
+   ========================================================= */
+
+const tickClock = () => {
+  const now = new Date();
+  const minutes = now.getMinutes() + now.getSeconds() / 60;
+  const hours = (now.getHours() % 12) + minutes / 60;
+  const HOUR_DRAWN_AT = 228.7; // the hour hand is drawn pointing to the lower left
+  document.getElementById("clock-hour").setAttribute("transform", `rotate(${hours * 30 - HOUR_DRAWN_AT} 1692.2 171.5)`);
+  document.getElementById("clock-minute").setAttribute("transform", `rotate(${minutes * 6} 1692.2 171.5)`);
+};
+tickClock();
+setInterval(tickClock, 1000);
+
+/* =========================================================
+   Loading screen
+   ========================================================= */
+
+(() => {
+  const loader = document.getElementById("loader");
+  const head = loader.querySelector(".loader-head");
+  const started = performance.now();
+  let frame = 0;
+
+  const look = (x, y) => {
+    head.style.setProperty("--look-x", x.toFixed(3));
+    head.style.setProperty("--look-y", y.toFixed(3));
+  };
+  // her eyes roll around on their own (they do not follow the mouse)
+  const idle = (now) => {
+    look(Math.cos(now / 380), Math.sin(now / 380));
+    frame = requestAnimationFrame(idle);
+  };
+  const finish = () => {
+    if (loader.classList.contains("is-done")) return;
+    loader.classList.add("is-done");
+    setTimeout(() => {
+      cancelAnimationFrame(frame);
+      loader.remove();
+    }, 600);
+  };
+
+  if (!reduceMotion.matches) frame = requestAnimationFrame(idle);
+
+  const MIN_TIME = 1800; // long enough to see her look around
+  const afterLoad = () => setTimeout(finish, Math.max(0, MIN_TIME - (performance.now() - started)));
+  if (document.readyState === "complete") afterLoad();
+  else window.addEventListener("load", afterLoad);
+  setTimeout(finish, 9000); // slow connection: do not wait forever
 })();
 
 /* =========================================================
