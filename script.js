@@ -553,7 +553,9 @@ function fillProject(id) {
       picture.src = folder + item.file;
       figure.append(picture);
       if (item.quote) {
-        const quote = artwork(item.quote.file, item.quote.alt, item.quote.size);
+        // three-line slogans (exported 450 px tall or more) are shown a little smaller
+        const quoteSize = item.quote.size >= 450 ? item.quote.size * 0.8 : item.quote.size;
+        const quote = artwork(item.quote.file, item.quote.alt, quoteSize);
         quote.className = "project-quote";
         projectQuotes.append(quote);
       }

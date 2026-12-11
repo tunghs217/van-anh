@@ -283,6 +283,19 @@ img {
   animation: sofa-breathe 2.6s ease-in-out infinite alternate;
 }
 
+/* hover: she closes her eyes and waves (ngoim-82); otherwise ngoim-81 */
+.sofa-girl-wave {
+  opacity: 0;
+}
+
+.sofa-girl:hover .sofa-girl-wave {
+  opacity: 1;
+}
+
+.sofa-girl:hover .sofa-girl-idle {
+  opacity: 0;
+}
+
 @keyframes sofa-breathe {
   from { transform: scale(1, 1); }
   to { transform: scale(1.012, 0.985); }
