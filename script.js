@@ -947,6 +947,84 @@ document.querySelectorAll(".dial-key").forEach((key) => {
 });
 
 /* =========================================================
+   Radio: click (or Enter / Space) to play or pause the lofi music
+   ========================================================= */
+
+(() => {
+  const radio = document.getElementById("radio");
+  const music = document.getElementById("lofi");
+  const VOLUME = 0.5;
+  let fade = 0;
+  let wanted = true; // the visitor has not switched it off
+  let waitingForGesture = false;
+
+  const ramp = (to, done) => {
+    cancelAnimationFrame(fade);
+    const from = music.volume, start = performance.now(), length = 900;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / length);
+      music.volume = from + (to - from) * t;
+      if (t < 1) fade = requestAnimationFrame(step);
+      else done?.();
+    };
+    fade = requestAnimationFrame(step);
+  };
+
+  const show = (playing) => {
+    radio.classList.toggle("is-playing", playing);
+    radio.setAttribute("aria-pressed", String(playing));
+    radio.setAttribute("aria-label", playing ? "Pause the music" : "Play lofi music");
+    radio.title = playing ? "pause the music ♪" : "play some music ♪";
+  };
+
+  const start = async () => {
+    music.volume = 0;
+    try {
+      await music.play();
+      show(true);
+      ramp(VOLUME);
+      return true;
+    } catch {
+      show(false);
+      return false;
+    }
+  };
+
+  const stop = () => {
+    show(false);
+    ramp(0, () => music.pause());
+  };
+
+  // Browsers only allow sound after the visitor has interacted with the page, so if the
+  // automatic start is refused, the music begins on their first click / key / touch anywhere.
+  const onFirstGesture = (event) => {
+    if (!waitingForGesture) return;
+    waitingForGesture = false;
+    removeGestureListeners();
+    if (event.target.closest?.("#radio")) return; // that click is handled by the radio itself
+    if (wanted) start();
+  };
+  const gestures = ["pointerdown", "keydown", "touchend"];
+  const removeGestureListeners = () => gestures.forEach((type) => window.removeEventListener(type, onFirstGesture, true));
+
+  radio.addEventListener("click", () => {
+    if (music.paused || !radio.classList.contains("is-playing")) {
+      wanted = true;
+      start();
+    } else {
+      wanted = false;
+      stop();
+    }
+  });
+
+  (async () => {
+    if (await start()) return;
+    waitingForGesture = true;
+    gestures.forEach((type) => window.addEventListener(type, onFirstGesture, true));
+  })();
+})();
+
+/* =========================================================
    Wall clock: shows the visitor's local time
    ========================================================= */
 

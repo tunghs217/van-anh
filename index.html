@@ -107,7 +107,17 @@
       <button class="next-button" type="button" aria-label="Scroll right to explore">→</button>
     </aside>
 
-    <span class="scroll-hint" aria-hidden="true">SCROLL TO EXPLORE · CLICK THINGS ♡ <span>→</span></span>
+    <!-- radio in the bottom-left corner: the lofi music starts by itself, click to switch it off / on -->
+    <button class="radio" id="radio" type="button" aria-pressed="false" aria-label="Play lofi music" title="play some music ♪">
+      <img class="radio-body" src="assets/room/radio-body.png" alt="" draggable="false">
+      <img class="radio-flower radio-flower-off" src="assets/room/radio-flower-pink.png" alt="" draggable="false">
+      <img class="radio-flower radio-flower-on" src="assets/room/radio-flower-yellow.png" alt="" draggable="false">
+      <img class="radio-button radio-button-1" src="assets/room/radio-button.png" alt="" draggable="false">
+      <img class="radio-button radio-button-2" src="assets/room/radio-button.png" alt="" draggable="false">
+      <span class="radio-note radio-note-1" aria-hidden="true">♪</span>
+      <span class="radio-note radio-note-2" aria-hidden="true">♫</span>
+      <span class="radio-note radio-note-3" aria-hidden="true">♪</span>
+    </button>
 
     <!-- ===== Lamp menu ===== -->
     <section class="overlay overlay-menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
@@ -243,5 +253,7 @@
       <button class="viewer-button viewer-next" type="button" aria-label="Next photo">›</button>
       <button class="viewer-close" type="button" aria-label="Close the viewer">×</button>
     </div>
+    <!-- lofi music for the radio: starts as soon as the browser allows it -->
+    <audio id="lofi" src="assets/music/lofi.mp3" loop preload="auto"></audio>
   </body>
 </html>

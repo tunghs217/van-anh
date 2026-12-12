@@ -193,31 +193,6 @@ a {
   outline-offset: 3px;
 }
 
-.scroll-hint {
-  position: fixed;
-  z-index: 2;
-  bottom: calc(clamp(16px, 2.4dvh, 40px) + var(--ui) * 1.9);
-  left: clamp(20px, 5vw, 76px);
-  color: var(--muted);
-  font-size: calc(var(--ui) * 0.9);
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  pointer-events: none;
-}
-
-.scroll-hint span {
-  display: inline-block;
-  margin-left: 6px;
-  color: var(--pink-deep);
-  animation: drift 1.4s ease-in-out infinite alternate;
-}
-
-@keyframes drift {
-  to {
-    transform: translateX(5px);
-  }
-}
-
 @media (max-width: 650px) {
   .tour-controls {
     right: 14px;
@@ -225,11 +200,6 @@ a {
     width: min(275px, calc(100vw - 28px));
   }
 
-  .scroll-hint {
-    bottom: 25px;
-    left: 16px;
-    font-size: 8px;
-  }
 }
 
 /* =========================================================
@@ -299,6 +269,113 @@ img {
 @keyframes sofa-breathe {
   from { transform: scale(1, 1); }
   to { transform: scale(1.012, 0.985); }
+}
+
+/* Radio, fixed in the bottom-left corner.
+   Parts are placed in % of the radio, measured on note.png (radio box 469 x 339). */
+.radio {
+  position: fixed;
+  z-index: 4;
+  bottom: clamp(16px, 2.4dvh, 40px);
+  left: clamp(20px, 5vw, 76px);
+  width: calc(var(--ui) * 12);
+  aspect-ratio: 469 / 339;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  transform-origin: 50% 100%;
+  transition: transform 300ms var(--ease-pop), filter 300ms ease;
+}
+
+.radio img {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.radio-body {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.radio:hover,
+.radio:focus-visible {
+  filter: drop-shadow(0 0 6px rgb(255 214 232 / 95%)) drop-shadow(0 0 2px rgb(214 107 153 / 50%));
+  transform: scale(1.08);
+}
+
+/* the flowers spin around their own centre (5-petal shape: centre sits at 53% of the height) */
+.radio-flower {
+  transform-origin: 50% 53%;
+}
+
+.radio-flower-off { top: 48.97%; left: 16.63%; width: 23.03%; }
+.radio-flower-on { top: 48.67%; left: 16.63%; width: 23.3%; opacity: 0; }
+
+.radio.is-playing .radio-flower-off {
+  opacity: 0;
+}
+
+/* playing: the yellow flower takes over and spins, the radio bops, notes float up */
+.radio.is-playing .radio-flower-on {
+  opacity: 1;
+  animation: radio-spin 4s linear infinite;
+}
+
+.radio.is-playing .radio-body {
+  transform-origin: 50% 100%;
+  animation: radio-bop 0.86s ease-in-out infinite alternate;
+}
+
+.radio-button {
+  top: 67.99%;
+  width: 7.46%;
+  transition: transform 160ms ease;
+}
+
+.radio-button-1 { left: 44.88%; }
+.radio-button-2 { left: 76.01%; }
+
+.radio:active .radio-button {
+  transform: scale(0.75);
+}
+
+.radio-note {
+  position: absolute;
+  top: 10%;
+  left: 78%;
+  color: var(--pink-deep);
+  font: calc(var(--ui) * 1.5) / 1 "Google Sans", sans-serif;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radio-note-2 { left: 90%; top: 2%; }
+.radio-note-3 { left: 70%; top: -6%; }
+
+.radio.is-playing .radio-note {
+  animation: radio-note 2.4s ease-out infinite;
+}
+
+.radio.is-playing .radio-note-2 { animation-delay: 0.8s; }
+.radio.is-playing .radio-note-3 { animation-delay: 1.6s; }
+
+@keyframes radio-spin {
+  to { rotate: 360deg; }
+}
+
+@keyframes radio-bop {
+  from { transform: scale(1, 1); }
+  to { transform: scale(1.03, 0.96); }
+}
+
+@keyframes radio-note {
+  0% { opacity: 0; translate: 0 0.4em; }
+  20% { opacity: 1; }
+  100% { opacity: 0; translate: 0.8em -1.8em; }
 }
 
 /* Phone on the stand inside the arched door (opens "contact").

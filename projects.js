@@ -62,7 +62,7 @@ const PROJECTS = {
       ]),
       photo("4.jpg", 1971, 1100, "Open ring-bound book reading With every fiber of one's being", { file: "quote.png", size: 339, alt: "Heritage you can hear in the type" }),
       photo("5.jpg", 1376, 768, "Introduction spread on pink fabric"),
-      photo("6.jpg", 825, 1100, "Hands holding the book open in a garden"),
+      photo("6.jpg", 830, 1100, "Hands holding the open book in a forest"),
       photo("7.jpg", 818, 1100, "The open book among wild flowers"),
       text("approach", [
         "Vietnamese folk music is a living heritage, yet most young people meet it only through festivals, television or dry archives. Rather than recreating the music, VietEchoes asks how sound could be seen. Each musical trait became a design decision: call-and-response became two-column spreads, resonance became dense halftone, ceremony became a precise grid and improvisation became a broken rhythm.",
