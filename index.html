@@ -89,6 +89,17 @@
           <span class="scene-anchor scene-anchor-living" id="living-room" aria-hidden="true"></span>
           <span class="scene-anchor scene-anchor-play" id="playroom" aria-hidden="true"></span>
           <span class="scene-anchor scene-anchor-vanity" id="vanity" aria-hidden="true"></span>
+          <!-- radio on the shelf, right next to the bear: the lofi music starts by itself, click to switch it off / on -->
+          <button class="radio" id="radio" type="button" aria-pressed="false" aria-label="Play lofi music" title="play some music ♪">
+            <img class="radio-body" src="assets/room/radio-body.png" alt="" draggable="false">
+            <img class="radio-flower radio-flower-off" src="assets/room/radio-flower-pink.png" alt="" draggable="false">
+            <img class="radio-flower radio-flower-on" src="assets/room/radio-flower-yellow.png" alt="" draggable="false">
+            <img class="radio-button radio-button-1" src="assets/room/radio-button.png" alt="" draggable="false">
+            <img class="radio-button radio-button-2" src="assets/room/radio-button.png" alt="" draggable="false">
+            <span class="radio-note radio-note-1" aria-hidden="true">♪</span>
+            <span class="radio-note radio-note-2" aria-hidden="true">♫</span>
+            <span class="radio-note radio-note-3" aria-hidden="true">♪</span>
+          </button>
         </div>
       </section>
 
@@ -107,17 +118,6 @@
       <button class="next-button" type="button" aria-label="Scroll right to explore">→</button>
     </aside>
 
-    <!-- radio in the bottom-left corner: the lofi music starts by itself, click to switch it off / on -->
-    <button class="radio" id="radio" type="button" aria-pressed="false" aria-label="Play lofi music" title="play some music ♪">
-      <img class="radio-body" src="assets/room/radio-body.png" alt="" draggable="false">
-      <img class="radio-flower radio-flower-off" src="assets/room/radio-flower-pink.png" alt="" draggable="false">
-      <img class="radio-flower radio-flower-on" src="assets/room/radio-flower-yellow.png" alt="" draggable="false">
-      <img class="radio-button radio-button-1" src="assets/room/radio-button.png" alt="" draggable="false">
-      <img class="radio-button radio-button-2" src="assets/room/radio-button.png" alt="" draggable="false">
-      <span class="radio-note radio-note-1" aria-hidden="true">♪</span>
-      <span class="radio-note radio-note-2" aria-hidden="true">♫</span>
-      <span class="radio-note radio-note-3" aria-hidden="true">♪</span>
-    </button>
 
     <!-- ===== Lamp menu ===== -->
     <section class="overlay overlay-menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>

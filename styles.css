@@ -271,14 +271,16 @@ img {
   to { transform: scale(1.012, 0.985); }
 }
 
-/* Radio, fixed in the bottom-left corner.
+/* Radio on the shelf.
    Parts are placed in % of the radio, measured on note.png (radio box 469 x 339). */
 .radio {
-  position: fixed;
-  z-index: 4;
-  bottom: clamp(16px, 2.4dvh, 40px);
-  left: clamp(20px, 5vw, 76px);
-  width: calc(var(--ui) * 12);
+  /* sits on the shelf next to the bear and scrolls with the room; sizes follow the room picture
+     (1 room unit = room height / 537), measured on "vị trí đặt máy" */
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--room-h) * 143.4 / 537);
+  left: calc(var(--room-h) * 765.6 / 537);
+  width: calc(var(--room-h) * 82.8 / 537);
   aspect-ratio: 469 / 339;
   padding: 0;
   border: 0;
@@ -348,7 +350,7 @@ img {
   top: 10%;
   left: 78%;
   color: var(--pink-deep);
-  font: calc(var(--ui) * 1.5) / 1 "Google Sans", sans-serif;
+  font: calc(var(--room-h) * 0.024) / 1 "Google Sans", sans-serif;
   opacity: 0;
   pointer-events: none;
 }
